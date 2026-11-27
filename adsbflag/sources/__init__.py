@@ -4,6 +4,7 @@ Source URIs (``--source``):
 
   sdr[:INDEX]              built-in demodulator on an RTL-SDR (needs numpy + librtlsdr)
   rtl_adsb[:INDEX]         run librtlsdr's ``rtl_adsb`` tool and read its output
+  readsb[:INDEX]           use readsb on localhost:30005, starting it on RTL-SDR #INDEX if it isn't running
   rtltcp://HOST[:1234]     I/Q from an rtl_tcp server (Pi, Android "RTL-SDR driver" app)
   beast://HOST[:30005]     Beast binary feed from dump1090/readsb
   raw://HOST[:30002]       AVR text feed from dump1090/readsb
@@ -115,6 +116,66 @@ class SubprocessSource(Source):
                 proc.wait(timeout=3)
             except subprocess.TimeoutExpired:
                 proc.kill()
+
+
+# --------------------------------------------------------------------------- readsb
+
+
+class ReadsbSource(Source):
+    """Decode with readsb (much lighter than the Python demodulator on small ARM boards).
+
+    If something already serves Beast on ``host:port`` (a readsb/dump1090 service) it is used as is; otherwise
+    ``readsb --device-type rtlsdr`` is started on the dongle and stopped again on exit.
+    """
+
+    def __init__(self, device: str = "0", gain: float | str = "max", ppm: int = 0, port: int = 30005,
+                 exe: str = "readsb") -> None:
+        self.device, self.gain, self.ppm, self.port, self.exe = device, gain, ppm, port, exe
+        self.name = f"readsb (rtlsdr {device}, beast :{port})"
+
+    def command(self, exe: str) -> list[str]:
+        gain = {"max": "49.6", "auto": "auto"}.get(str(self.gain), str(self.gain))
+        cmd = [exe, "--device-type", "rtlsdr", "--device", str(self.device), "--gain", gain,
+               "--net", "--net-bo-port", str(self.port), "--net-ro-port", "0", "--net-sbs-port", "0",
+               "--net-bi-port", "0", "--net-ri-port", "0", "--quiet"]
+        if self.ppm:
+            cmd += ["--ppm", str(self.ppm)]
+        return cmd
+
+    def _listening(self) -> bool:
+        try:
+            with socket.create_connection(("127.0.0.1", self.port), timeout=1):
+                return True
+        except OSError:
+            return False
+
+    def run(self, emit: Emit, stop: threading.Event) -> None:
+        proc = None
+        if self._listening():
+            log.info("readsb/dump1090 already serving Beast on :%d, using it", self.port)
+        else:
+            exe = shutil.which(self.exe) or (self.exe if os.path.exists(self.exe) else None)
+            if exe is None:
+                raise RuntimeError("readsb not found (see docs/CARDPUTER_ZERO.md), or use --source rtl_adsb")
+            cmd = self.command(exe)
+            log.info("starting %s", " ".join(cmd))
+            proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+            for _ in range(40):
+                if self._listening() or proc.poll() is not None:
+                    break
+                stop.wait(0.25)
+            if proc.poll() is not None:
+                err = (proc.stderr.read() if proc.stderr else "").strip().splitlines()[-3:]
+                raise RuntimeError(f"readsb exited ({proc.returncode}): {' | '.join(err)}")
+        try:
+            NetworkSource("127.0.0.1", self.port, "beast", reconnect_delay=2.0).run(emit, stop)
+        finally:
+            if proc is not None:
+                proc.terminate()
+                try:
+                    proc.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
 
 
 # --------------------------------------------------------------------------- native SDR
@@ -319,6 +380,8 @@ def open_source(uri: str, *, gain: float | str = "max", ppm: int = 0, speed: flo
         if ppm:
             cmd += ["-p", str(ppm)]
         return SubprocessSource(cmd)
+    if uri == "readsb" or uri.startswith("readsb:"):
+        return ReadsbSource(uri.split(":", 1)[1] if ":" in uri else "0", gain, ppm)
     if uri.startswith("rtltcp://"):
         h, p = host_port(uri[9:], 1234)
         return RtlTcpSource(h, p, gain, ppm)
@@ -339,4 +402,4 @@ def open_source(uri: str, *, gain: float | str = "max", ppm: int = 0, speed: flo
 
 
 __all__ = ["Frame", "Decoded", "Source", "open_source", "NetworkSource", "FileSource", "RtlSdrSource",
-           "SubprocessSource", "RtlTcpSource"]
+           "SubprocessSource", "RtlTcpSource", "ReadsbSource"]

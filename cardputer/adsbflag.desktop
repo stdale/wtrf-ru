@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=ADS-B Flag
+Comment=Flag aircraft with no public record
+Exec=bin/run-adsbflag
+Terminal=false
+Icon=share/images/adsbflag.png
+Type=Application

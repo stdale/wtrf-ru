@@ -9,6 +9,12 @@
 * Network errors never cause a flag. An aircraft is flagged only when every provider that answered said "not found". Retries happen at 30 s, 2 min, 10 min and 30 min.
 * Output goes to a SQLite database, a JSON-lines event log, a CSV export, a live web dashboard (table plus range/bearing radar), and an optional shell hook on each new flag.
 
+## Handheld: M5Stack Cardputer Zero
+
+`adsbflag run --lcd auto` draws the results on a small Linux framebuffer screen and reads its keyboard. It is
+built for the Cardputer Zero (320x170 LCD) with an RTL-SDR in its USB-A port. See
+[docs/CARDPUTER_ZERO.md](docs/CARDPUTER_ZERO.md) for the one-command installer and the key map.
+
 ## Quick start (macOS, Apple Silicon)
 
 ```bash
@@ -37,6 +43,7 @@ adsbflag run --source sdr --gps auto   # live
 |---|---|
 | `sdr[:N]` | Built-in demodulator on RTL-SDR #N (needs `numpy` and librtlsdr) |
 | `rtl_adsb[:N]` | Runs librtlsdr's `rtl_adsb` and reads its output (no numpy needed) |
+| `readsb[:N]` | Starts readsb on RTL-SDR #N (or uses one already on `localhost:30005`) and reads its Beast feed. Best choice on small ARM boards |
 | `rtltcp://host[:1234]` | I/Q from an `rtl_tcp` server, for example a Raspberry Pi or the Android "RTL-SDR driver" app |
 | `beast://host[:30005]` | dump1090 / readsb Beast binary |
 | `raw://host[:30002]` | dump1090 / readsb AVR text |
