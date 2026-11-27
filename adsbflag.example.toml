@@ -1,0 +1,28 @@
+# Copy to adsbflag.toml (in the folder you run from) and edit.
+# Every key can also be given on the command line; the command line wins.
+
+[receiver]
+source = "sdr"          # sdr | rtl_adsb | rtltcp://host:1234 | beast://localhost:30005 | sbs://host:30003 | file:PATH | sim
+gain = "max"            # tuner gain in dB, "max" or "auto"
+ppm = 0                 # frequency correction for the dongle's crystal
+# record = "recordings/session.csv"   # save every frame for later replay
+
+[location]
+# Manual fallback location, used until/unless the GPS has a fix.
+# lat = 37.6213
+# lon = -122.3790
+# alt_m = 10
+gps = "auto"            # none | auto | /dev/cu.usbmodem1101 | /dev/cu.usbmodem1101@9600 | COM3 | gpsd://localhost:2947
+
+[lookup]
+providers = ["faa", "adsbdb", "hexdb"]   # add "opensky" if you have an OpenSky token
+# opensky_token = ""
+min_messages = 2        # verified frames from an address before it is looked up
+offline = false
+
+[output]
+# data_dir = "~/adsbflag-data"   # default: OS app-data folder
+web = "127.0.0.1:8080"           # "0.0.0.0:8080" to view from another device; "off" to disable
+status_interval = 10
+max_range_km = 650
+# on_flag_command = "say 'unknown aircraft'"   # runs on each new flag; event JSON in $ADSBFLAG_EVENT
