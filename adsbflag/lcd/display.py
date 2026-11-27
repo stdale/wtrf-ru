@@ -102,7 +102,8 @@ class FramebufferDisplay(Display):
         if data == self._last:
             return
         self._last = data
-        os.pwrite(self.fd, data, 0)
+        os.lseek(self.fd, 0, os.SEEK_SET)  # (os.pwrite is not available everywhere)
+        os.write(self.fd, data)
 
     def close(self) -> None:
         try:

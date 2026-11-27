@@ -2,6 +2,7 @@
 
 import os
 import struct
+import sys
 import threading
 import time
 
@@ -59,19 +60,32 @@ def _ev(code, value, etype=1):
     return keys_mod.EVENT.pack(0, 0, etype, code, value)
 
 
-def test_keyboard_cardputer_map_and_esc_hold(monkeypatch):
-    r, w = os.pipe()
+def _kb():
     kb = keys_mod.Keyboard.__new__(keys_mod.Keyboard)
-    kb.path, kb.fd, kb.device_name, kb.cardputer = "pipe", r, "tca8418", True
+    kb.path, kb.fd, kb.device_name, kb.cardputer = "test", -1, "tca8418", True
     kb._esc_down, kb._buf = None, b""
-    os.write(w, _ev(33, 1) + _ev(33, 0) + _ev(45, 1) + _ev(46, 2) + _ev(0, 0, etype=0) + _ev(28, 1)
-             + _ev(15, 1) + _ev(1, 1) + _ev(1, 0))
-    assert kb.read(0.1) == ["up", "down", "right", "enter", "tab", "back"]
-    os.write(w, _ev(1, 1))
-    assert kb.read(0.05) == []
+    return kb
+
+
+def test_keyboard_cardputer_map_and_esc_hold(monkeypatch):
+    kb = _kb()
+    data = (_ev(33, 1) + _ev(33, 0) + _ev(45, 1) + _ev(46, 2) + _ev(0, 0, etype=0) + _ev(28, 1)
+            + _ev(15, 1) + _ev(1, 1) + _ev(1, 0))
+    assert kb.feed(data[:30]) == ["up"]  # partial events are buffered until complete
+    assert kb.feed(data[30:]) == ["down", "right", "enter", "tab", "back"]
+    assert kb.feed(_ev(1, 1)) == []
     monkeypatch.setattr(keys_mod, "QUIT_HOLD_S", 0.05)
     time.sleep(0.08)
-    assert kb.read(0.01) == ["quit"]
+    assert kb.feed(b"") == ["quit"]
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="evdev devices and select() on pipes are POSIX-only")
+def test_keyboard_reads_device():
+    r, w = os.pipe()
+    kb = _kb()
+    kb.fd = r
+    os.write(w, _ev(46, 1) + _ev(28, 1))
+    assert kb.read(0.5) == ["right", "enter"]
     os.close(w)
     kb.close()
 

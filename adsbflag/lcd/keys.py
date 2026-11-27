@@ -65,14 +65,21 @@ class Keyboard:
             ready, _, _ = select.select([self.fd], [], [], timeout)
         except (OSError, ValueError):
             return out
+        data = b""
         if ready:
             try:
-                self._buf += os.read(self.fd, EVENT.size * 64)
+                data = os.read(self.fd, EVENT.size * 64)
             except BlockingIOError:
                 pass
             except OSError as exc:  # unplugged
                 log.warning("keyboard %s: %s", self.path, exc)
                 time.sleep(timeout)
+        return self.feed(data)
+
+    def feed(self, data: bytes) -> list[str]:
+        """Decode raw input_event bytes into logical keys (also reports a completed Esc hold)."""
+        out: list[str] = []
+        self._buf += data
         n = len(self._buf) // EVENT.size * EVENT.size
         for i in range(0, n, EVENT.size):
             _s, _us, etype, code, value = EVENT.unpack_from(self._buf, i)
