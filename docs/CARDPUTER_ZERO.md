@@ -20,11 +20,11 @@ on it unchanged. The `--lcd` front end puts the results on the built-in screen a
 
 ## Install (about 5 minutes, plus 10 for readsb)
 
-Copy `adsb-flagger.tar.gz` to the device (`scp adsb-flagger.tar.gz pi@<cardputer-ip>:`), then on the
-Cardputer (over SSH or in its terminal):
+On the Cardputer (over SSH or in its terminal):
 
 ```bash
-tar xzf adsb-flagger.tar.gz && cd adsb-flagger
+sudo apt-get install -y git
+git clone https://github.com/stdale/wtrf-ru && cd wtrf-ru
 sh cardputer/install.sh --with-readsb     # leave off --with-readsb to use rtl_adsb (quicker, less range)
 sudo reboot                               # picks up the plugdev/video/input groups
 ```

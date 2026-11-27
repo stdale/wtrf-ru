@@ -1,6 +1,6 @@
 #!/bin/sh
 # Install adsbflag on an M5Stack Cardputer Zero (Debian 13 arm64, user "pi").
-# Run from the unpacked adsb-flagger folder:   sh cardputer/install.sh [--with-readsb]
+# Run from the repository folder:   sh cardputer/install.sh [--with-readsb]
 set -eu
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 DATA="$HOME/.local/share/adsbflag"
