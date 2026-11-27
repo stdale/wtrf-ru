@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "adsbflag"
+version = "0.1.0"
+description = "Receive ADS-B / Mode S, look aircraft up in public databases, and flag the ones with no public record"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "BSD-3-Clause" }
+dependencies = []   # core is pure standard library
+
+[project.optional-dependencies]
+sdr = ["numpy>=1.24"]          # built-in demodulator for RTL-SDR / rtl_tcp / I/Q files
+gps = ["pyserial>=3.5"]        # NMEA GPS over USB serial
+all = ["numpy>=1.24", "pyserial>=3.5"]
+dev = ["pytest>=7", "numpy>=1.24", "pyserial>=3.5", "pyModeS>=2.17,<3"]
+
+[project.scripts]
+adsbflag = "adsbflag.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["adsbflag*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
