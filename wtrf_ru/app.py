@@ -42,6 +42,9 @@ class Config:
     status_interval: float = 10.0
     quiet: bool = False
     on_flag_command: str | None = None
+    lcd: str | None = None  # auto | /dev/fbN | png:PATH  (small-screen UI, e.g. Cardputer Zero)
+    keyboard: str | None = "auto"  # auto | /dev/input/eventN | none
+    lcd_rotate: int = 0
 
 
 def build_providers(cfg: Config) -> list:
@@ -241,6 +244,16 @@ class App:
                 web = start_web(self, cfg.web)
             except OSError as exc:
                 log.warning("dashboard not started on %s: %s (use --web HOST:PORT)", cfg.web, exc)
+        lcd = None
+        if cfg.lcd and cfg.lcd not in ("off", "none"):
+            try:
+                from .lcd import start_lcd
+
+                lcd = start_lcd(self, cfg.lcd, cfg.keyboard, cfg.lcd_rotate)
+            except ImportError as exc:
+                log.warning("LCD UI needs Pillow (apt install python3-pil, or pip install pillow): %s", exc)
+            except (OSError, RuntimeError) as exc:
+                log.warning("LCD UI not started: %s", exc)
         src_done = threading.Event()
 
         def run_source() -> None:
@@ -267,6 +280,9 @@ class App:
             pass
         finally:
             self.shutdown(web)
+            t.join(timeout=6)  # let the source stop its child process (readsb / rtl_adsb)
+            if lcd:
+                lcd.stop()
 
     def drain(self, timeout: float = 30.0) -> None:
         """Wait until outstanding lookups have finished (used after replays)."""

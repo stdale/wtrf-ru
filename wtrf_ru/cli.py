@@ -61,7 +61,16 @@ def cmd_run(args) -> int:
     if cfg.lat is None and (not cfg.gps or cfg.gps == "none"):
         print("note: no --lat/--lon and no --gps: aircraft are still flagged, but range/bearing is unavailable",
               file=sys.stderr)
-    App(cfg).run()
+    app = App(cfg)
+    import signal
+
+    for sig in ("SIGTERM", "SIGHUP"):  # launcher / systemd stop: shut down cleanly (stops readsb, saves flags)
+        if hasattr(signal, sig):
+            try:
+                signal.signal(getattr(signal, sig), lambda *_: app.stop_event.set())
+            except (ValueError, OSError):
+                pass
+    app.run()
     return 0
 
 
@@ -89,6 +98,18 @@ def cmd_devices(args) -> int:
     import shutil
 
     print("rtl_adsb:", shutil.which("rtl_adsb") or "not on PATH")
+    print("readsb:", shutil.which("readsb") or "not on PATH")
+    try:
+        from .lcd.display import find_framebuffer
+        from .lcd.keys import find_keyboard
+
+        print("LCD framebuffer:", find_framebuffer() or "none")
+        print("keyboard:", find_keyboard() or "none")
+        import PIL
+
+        print("Pillow:", PIL.__version__, "(LCD UI available)")
+    except ImportError:
+        print("Pillow: missing (apt install python3-pil) -> --lcd unavailable")
     print("GPS serial ports:")
     from .gps import candidate_serial_ports
 
@@ -159,7 +180,7 @@ def main(argv: list[str] | None = None) -> int:
 
     run = sub.add_parser("run", help="receive and flag (default)")
     common(run)
-    run.add_argument("-s", "--source", help="sdr | rtl_adsb | beast://host:30005 | sbs://host:30003 | raw://host:30002 "
+    run.add_argument("-s", "--source", help="sdr | rtl_adsb | readsb | beast://host:30005 | sbs://host:30003 | raw://host:30002 "
                                             "| file:PATH | sim")
     run.add_argument("--gain", help="tuner gain dB, 'max' (default) or 'auto'")
     run.add_argument("--ppm", type=int)
@@ -171,6 +192,9 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("--min-messages", dest="min_messages", type=int)
     run.add_argument("--on-flag-command", dest="on_flag_command",
                      help="command to run when an aircraft is flagged (event JSON in $WTRF_RU_EVENT)")
+    run.add_argument("--lcd", help="small-screen UI: auto (find the LCD framebuffer), /dev/fbN, png:PATH, off")
+    run.add_argument("--keyboard", help="evdev keyboard for --lcd: auto, /dev/input/eventN, none")
+    run.add_argument("--lcd-rotate", dest="lcd_rotate", type=int, help="rotate the LCD image 0/90/180/270")
     run.add_argument("-q", "--quiet", action="store_true", default=None)
     run.set_defaults(func=cmd_run)
 

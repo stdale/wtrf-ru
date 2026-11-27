@@ -1,0 +1,25 @@
+# wtrf-ru settings for the M5Stack Cardputer Zero.
+# install.sh copies this to ~/.local/share/wtrf-ru/wtrf-ru.toml; edit that copy.
+
+[receiver]
+source = "readsb"       # readsb (best; starts readsb on the dongle) | rtl_adsb (no build needed, less sensitive)
+                        # | beast://otherhost:30005 to use a receiver elsewhere on the network
+gain = "max"            # dB, "max" or "auto"
+ppm = 0
+
+[location]
+# Set your position here, or plug a USB GPS into the USB-A port and keep gps = "auto".
+# lat = 37.6213
+# lon = -122.3790
+gps = "auto"
+
+[lookup]
+providers = ["faa", "adsbdb", "hexdb"]   # needs Wi-Fi; "faa" works offline after `wtrf-ru faa-sync`
+min_messages = 2
+
+[output]
+web = "0.0.0.0:8080"    # full dashboard from a phone/laptop on the same Wi-Fi (IP is on the STATUS page)
+lcd = "auto"            # draw on the built-in 320x170 screen
+keyboard = "auto"
+quiet = true
+max_range_km = 450

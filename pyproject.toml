@@ -14,8 +14,9 @@ dependencies = []   # core is pure standard library
 [project.optional-dependencies]
 sdr = ["numpy>=1.24"]          # built-in demodulator for RTL-SDR / rtl_tcp / I/Q files
 gps = ["pyserial>=3.5"]        # NMEA GPS over USB serial
-all = ["numpy>=1.24", "pyserial>=3.5"]
-dev = ["pytest>=7", "numpy>=1.24", "pyserial>=3.5", "pyModeS>=2.17,<3"]
+lcd = ["pillow>=9.4"]           # small-screen UI (Cardputer Zero framebuffer)
+all = ["numpy>=1.24", "pyserial>=3.5", "pillow>=9.4"]
+dev = ["pytest>=7", "numpy>=1.24", "pyserial>=3.5", "pyModeS>=2.17,<3", "pillow>=9.4"]
 
 [project.scripts]
 wtrf-ru = "wtrf_ru.cli:main"

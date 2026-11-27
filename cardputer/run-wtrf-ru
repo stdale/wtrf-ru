@@ -1,0 +1,12 @@
+#!/bin/sh
+# APPLaunch / terminal wrapper for wtrf-ru on the Cardputer Zero.
+set -u
+DATA="${WTRF_RU_DATA:-$HOME/.local/share/wtrf-ru}"
+VENV="${WTRF_RU_VENV:-$HOME/.local/share/wtrf-ru-venv}"
+mkdir -p "$DATA"
+cd "$DATA" || exit 1   # wtrf-ru.toml in the data folder is picked up automatically
+# Stop any readsb left over from zeroSDR so the dongle is free (our own one is started by --source readsb).
+if pgrep -x readsb >/dev/null 2>&1 && ! ss -ltn 2>/dev/null | grep -q ':30005 '; then
+    pkill -x readsb; sleep 1
+fi
+exec "$VENV/bin/wtrf-ru" run --data-dir "$DATA" "$@" >>"$DATA/wtrf-ru.log" 2>&1
