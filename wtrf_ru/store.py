@@ -53,14 +53,14 @@ def default_data_dir() -> str:
         base = os.environ.get("APPDATA") or os.path.expanduser("~\\AppData\\Roaming")
     else:
         base = os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")
-    return os.path.join(base, "adsbflag")
+    return os.path.join(base, "wtrf-ru")
 
 
 class Store:
     def __init__(self, data_dir: str) -> None:
         os.makedirs(data_dir, exist_ok=True)
         self.data_dir = data_dir
-        self.db_path = os.path.join(data_dir, "adsbflag.sqlite3")
+        self.db_path = os.path.join(data_dir, "wtrf-ru.sqlite3")
         self.events_path = os.path.join(data_dir, "flagged_events.jsonl")
         self._lock = threading.Lock()
         self.conn = sqlite3.connect(self.db_path, check_same_thread=False)

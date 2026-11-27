@@ -2,7 +2,7 @@
 
 * raw / AVR text:   ``*8D4840D6202CC371C32CE0576098;``  (dump1090 port 30002, rtl_adsb)
 * AVR with MLAT:    ``@0123456789AB8D4840D6...;``
-* recording CSV:    ``<unix_ts>,<hex>[,<rssi>]``  (written by ``adsbflag --record``)
+* recording CSV:    ``<unix_ts>,<hex>[,<rssi>]``  (written by ``wtrf-ru --record``)
 * Beast binary:     0x1A-escaped frames (dump1090/readsb port 30005)
 * SBS/BaseStation:  ``MSG,3,...`` CSV (dump1090 port 30003)
 """

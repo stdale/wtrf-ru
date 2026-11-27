@@ -2,8 +2,8 @@ import threading
 
 import pytest
 
-from adsbflag.sources import FileSource, open_source
-from adsbflag.sources.formats import BeastDecoder, Decoded, Frame, beast_encode, parse_sbs_line, parse_text_line
+from wtrf_ru.sources import FileSource, open_source
+from wtrf_ru.sources.formats import BeastDecoder, Decoded, Frame, beast_encode, parse_sbs_line, parse_text_line
 
 MSGS = ["8D4840D6202CC371C32CE0576098", "8D40621D58C382D690C8AC2863A7", "5D484FDEA248F5"]
 
@@ -68,7 +68,7 @@ def test_open_source_uris(tmp_path):
 
 def test_demodulator_on_synthetic_iq(tmp_path):
     np = pytest.importorskip("numpy")
-    from adsbflag.sources.demod import Demodulator, modulate
+    from wtrf_ru.sources.demod import Demodulator, modulate
 
     msgs = MSGS * 5
     iq = modulate(msgs, noise=4.0)
@@ -91,7 +91,7 @@ def test_demodulator_on_synthetic_iq(tmp_path):
 
 def test_demodulator_ignores_noise():
     np = pytest.importorskip("numpy")
-    from adsbflag.sources.demod import Demodulator
+    from wtrf_ru.sources.demod import Demodulator
 
     rng = np.random.default_rng(3)
     noise = np.clip(rng.normal(127.5, 8, 2_000_000), 0, 255).astype(np.uint8)
@@ -104,8 +104,8 @@ def test_rtl_tcp_source_against_fake_server():
     pytest.importorskip("numpy")
     import socket
 
-    from adsbflag.sources import RtlTcpSource
-    from adsbflag.sources.demod import modulate
+    from wtrf_ru.sources import RtlTcpSource
+    from wtrf_ru.sources.demod import modulate
 
     iq = modulate(MSGS * 3).tobytes()
     srv = socket.socket()

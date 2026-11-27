@@ -4,14 +4,14 @@ import time
 
 import pytest
 
-from adsbflag import geo, icao
-from adsbflag.app import App, Config
-from adsbflag.gps import NmeaParser, nmea_checksum_ok
-from adsbflag.lookup import (AdsbdbProvider, HexdbProvider, HttpStatusError, LookupService, LookupWorker,
+from wtrf_ru import geo, icao
+from wtrf_ru.app import App, Config
+from wtrf_ru.gps import NmeaParser, nmea_checksum_ok
+from wtrf_ru.lookup import (AdsbdbProvider, HexdbProvider, HttpStatusError, LookupService, LookupWorker,
                              OpenSkyProvider, ProviderResult, RateLimiter, StaticProvider)
-from adsbflag.simulate import SimSource, encode_df11, encode_identification, encode_position, write_recording
-from adsbflag.store import Store
-from adsbflag.tracker import Observer, Tracker
+from wtrf_ru.simulate import SimSource, encode_df11, encode_identification, encode_position, write_recording
+from wtrf_ru.store import Store
+from wtrf_ru.tracker import Observer, Tracker
 
 # ----------------------------------------------------------------------------- geo / icao
 
@@ -201,7 +201,7 @@ def test_worker_retries_then_flags_partial():
     class Svc:
         def resolve(self, icao):
             calls["n"] += 1
-            from adsbflag.lookup import LookupOutcome
+            from wtrf_ru.lookup import LookupOutcome
 
             return LookupOutcome(icao, "error", [ProviderResult("a", "not_found"), ProviderResult("b", "error")],
                                  time.time(), {})
@@ -245,7 +245,7 @@ def test_nmea_parsing():
 
 
 def test_gps_manager_from_file(tmp_path):
-    from adsbflag.gps import GpsManager
+    from wtrf_ru.gps import GpsManager
 
     lines = [_nmea("GPRMC,010203,A,3737.278,N,12222.740,W,0,0,251126,,,A"),
              _nmea("GPGGA,010203,3737.278,N,12222.740,W,1,09,0.8,4.0,M,,M,,")] * 3
@@ -303,8 +303,8 @@ def test_sim_source_realtime_stop():
 
 
 def test_faa_import(tmp_path):
-    from adsbflag.faa import FaaDatabase
-    from adsbflag.lookup import FaaProvider
+    from wtrf_ru.faa import FaaDatabase
+    from wtrf_ru.lookup import FaaProvider
 
     db = FaaDatabase(str(tmp_path / "faa.sqlite3"))
     rows = [{"N-NUMBER": "628TS", "MODE S CODE HEX": "A835AF", "MFR MDL CODE": "1234567", "NAME": "SOMEONE LLC",

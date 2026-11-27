@@ -1,4 +1,4 @@
-# Copy to adsbflag.toml (in the folder you run from) and edit.
+# Copy to wtrf-ru.toml (in the folder you run from) and edit.
 # Every key can also be given on the command line; the command line wins.
 
 [receiver]
@@ -21,8 +21,8 @@ min_messages = 2        # verified frames from an address before it is looked up
 offline = false
 
 [output]
-# data_dir = "~/adsbflag-data"   # default: OS app-data folder
+# data_dir = "~/wtrf-ru-data"   # default: OS app-data folder
 web = "127.0.0.1:8080"           # "0.0.0.0:8080" to view from another device; "off" to disable
 status_interval = 10
 max_range_km = 650
-# on_flag_command = "say 'unknown aircraft'"   # runs on each new flag; event JSON in $ADSBFLAG_EVENT
+# on_flag_command = "say 'unknown aircraft'"   # runs on each new flag; event JSON in $WTRF_RU_EVENT

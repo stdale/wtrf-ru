@@ -4,8 +4,8 @@ import random
 
 import pytest
 
-from adsbflag import cpr, modes
-from adsbflag.simulate import (encode_altitude12, encode_df11, encode_identification, encode_position,
+from wtrf_ru import cpr, modes
+from wtrf_ru.simulate import (encode_altitude12, encode_df11, encode_identification, encode_position,
                                encode_velocity)
 
 
