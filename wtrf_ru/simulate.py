@@ -138,7 +138,7 @@ def write_recording(path: str, seconds: float = 120.0, **kw) -> int:
     src = SimSource(**kw)
     n = 0
     with open(path, "w", encoding="utf-8") as f:
-        f.write("# adsbflag synthetic recording: unix_ts,hex,rssi\n")
+        f.write("# wtrf-ru synthetic recording: unix_ts,hex,rssi\n")
         for fr in src.frames(1_764_000_000.0, seconds):
             f.write(f"{fr.timestamp:.3f},{fr.hex},{fr.rssi}\n")
             n += 1

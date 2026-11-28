@@ -1,6 +1,6 @@
 """Optional offline copy of the FAA releasable aircraft registry.
 
-``adsbflag faa-sync`` downloads https://registry.faa.gov/database/ReleasableAircraft.zip
+``wtrf-ru faa-sync`` downloads https://registry.faa.gov/database/ReleasableAircraft.zip
 (~60 MB, updated daily by the FAA) and indexes MASTER.txt by Mode S hex code.
 """
 
@@ -98,7 +98,7 @@ def sync(db_path: str, url: str = FAA_URL) -> int:
     os.close(fd)
     try:
         log.info("downloading %s", url)
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 adsbflag"})
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 wtrf-ru"})
         with urllib.request.urlopen(req, timeout=300) as resp, open(tmp, "wb") as out:
             while chunk := resp.read(1 << 20):
                 out.write(chunk)

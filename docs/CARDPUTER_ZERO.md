@@ -1,8 +1,8 @@
-# Running adsbflag on the M5Stack Cardputer Zero
+# Running wtrf-ru on the M5Stack Cardputer Zero
 
 The Cardputer Zero is a full Linux handheld: a Raspberry Pi CM0 (quad Cortex-A53, 1 GHz, 512 MB RAM), Debian
 13 arm64, a 1.9" 320x170 LCD, a 46-key keyboard, Wi-Fi, a USB-A host port and two USB-C ports, and a 1750 mAh
-battery. An RTL-SDR plugs straight into its USB-A port, so the whole receiver fits in a pocket. adsbflag runs
+battery. An RTL-SDR plugs straight into its USB-A port, so the whole receiver fits in a pocket. wtrf-ru runs
 on it unchanged. The `--lcd` front end puts the results on the built-in screen and keyboard.
 
 ![flags](img/lcd_flags.png) ![radar](img/lcd_radar.png)
@@ -29,26 +29,26 @@ sh cardputer/install.sh --with-readsb     # leave off --with-readsb to use rtl_a
 sudo reboot                               # picks up the plugdev/video/input groups
 ```
 
-Then edit `~/.local/share/adsbflag/adsbflag.toml` and set `lat`/`lon`, unless you use a GPS. Open
-**ADS-B Flag** from the launcher.
+Then edit `~/.local/share/wtrf-ru/wtrf-ru.toml` and set `lat`/`lon`, unless you use a GPS. Open
+**WTRF-RU** from the launcher.
 
 The installer:
 
 * apt-installs `python3-pil`, `python3-numpy`, `python3-serial`, `rtl-sdr` and fonts. Pillow draws the screen.
 * blacklists the DVB-T kernel driver so librtlsdr can open the dongle
-* makes a venv in `~/.local/share/adsbflag-venv` and copies the Cardputer config to
-  `~/.local/share/adsbflag/adsbflag.toml`
+* makes a venv in `~/.local/share/wtrf-ru-venv` and copies the Cardputer config to
+  `~/.local/share/wtrf-ru/wtrf-ru.toml`
 * with `--with-readsb`, builds readsb with RTL-SDR support. Debian's own `readsb` package is built without
   it. If you installed **zeroSDR** from the Cardputer AppStore, its readsb already has RTL-SDR support, and
   you can skip the flag.
-* adds the APPLaunch entry (`/usr/share/APPLaunch/applications/adsbflag.desktop`) and its wrapper script
+* adds the APPLaunch entry (`/usr/share/APPLaunch/applications/wtrf-ru.desktop`) and its wrapper script
 
 ## Why readsb and not the built-in demodulator
 
 The built-in Python demodulator (`--source sdr`) has to process 2 million samples a second. That is fine on a
 laptop, but it would saturate the CM0. `--source readsb` starts readsb, a C decoder that uses about 20% of one
 core and has the best sensitivity, and reads its Beast feed on `localhost:30005`. If a readsb or dump1090 is
-already serving that port, adsbflag uses it instead of starting another. `rtl_adsb` comes with the
+already serving that port, wtrf-ru uses it instead of starting another. `rtl_adsb` comes with the
 `rtl-sdr` package, so it needs no build, but it decodes fewer weak frames.
 
 If you already have a receiver elsewhere on the network, the Cardputer can be a pocket display only, with no
@@ -63,7 +63,7 @@ dongle: `source = "beast://piaware.local:30005"`.
 | `Enter` | open the selected aircraft. On RADAR, step through the unknown aircraft |
 | `Esc` | back. **Hold Esc 1.5 s to quit** to the launcher |
 | `H` / `Fn+H` | key help |
-| `Fn+P` | screenshot to `~/.local/share/adsbflag/screenshots/` |
+| `Fn+P` | screenshot to `~/.local/share/wtrf-ru/screenshots/` |
 
 * **FLAGS**: aircraft with no public record. Red ones are being received now. Grey ones are from earlier
   sessions, from the SQLite history.
@@ -78,13 +78,13 @@ dongle: `source = "beast://piaware.local:30005"`.
 * **STATUS** shows the Wi-Fi IP. The full web dashboard is at `http://<that ip>:8080` from a phone or laptop on
   the same network. Set `web = "127.0.0.1:8080"` in the config to keep it private.
 
-All data stays where it is on other platforms (`~/.local/share/adsbflag`): `adsbflag.sqlite3`,
-`flagged_events.jsonl`, and `adsbflag export flagged.csv`. The app log is `adsbflag.log` in the same folder.
+All data stays where it is on other platforms (`~/.local/share/wtrf-ru`): `wtrf-ru.sqlite3`,
+`flagged_events.jsonl`, and `wtrf-ru export flagged.csv`. The app log is `wtrf-ru.log` in the same folder.
 
 ## Offline use
 
 Without Wi-Fi the public lookups fail. By design, a failed lookup never produces a flag, so nothing is flagged
-and the header shows `NET` in red. For US airspace, run `~/.local/share/adsbflag-venv/bin/adsbflag faa-sync`
+and the header shows `NET` in red. For US airspace, run `~/.local/share/wtrf-ru-venv/bin/wtrf-ru faa-sync`
 once while online (about 60 MB). FAA lookups then work offline, and non-US addresses are retried when Wi-Fi
 comes back.
 
@@ -96,8 +96,8 @@ internal battery. Use a USB-C power bank on the charge port for longer sessions.
 ## Troubleshooting
 
 ```bash
-~/.local/share/adsbflag-venv/bin/adsbflag devices   # dongle, readsb, framebuffer, keyboard, GPS
-tail -f ~/.local/share/adsbflag/adsbflag.log
+~/.local/share/wtrf-ru-venv/bin/wtrf-ru devices   # dongle, readsb, framebuffer, keyboard, GPS
+tail -f ~/.local/share/wtrf-ru/wtrf-ru.log
 rtl_test -t                                          # is the dongle visible?
 ```
 
@@ -110,5 +110,5 @@ rtl_test -t                                          # is the dongle visible?
 * **`usb_claim_interface error -6`**: something else has the dongle, usually zeroSDR or a readsb service. Close
   it, or run `sudo systemctl disable --now readsb`.
 * **No frames**: check the antenna, and try `gain = "auto"` or `40`.
-* Run it in a terminal without the launcher with `adsbflag run --lcd auto`. Over SSH, `--lcd png:/tmp/lcd.png`
+* Run it in a terminal without the launcher with `wtrf-ru run --lcd auto`. Over SSH, `--lcd png:/tmp/lcd.png`
   renders the screen to a PNG you can copy off.

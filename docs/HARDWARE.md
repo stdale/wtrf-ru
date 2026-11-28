@@ -15,7 +15,7 @@ brew install librtlsdr          # provides librtlsdr.dylib plus rtl_test / rtl_a
 cd wtrf-ru && source .venv/bin/activate
 pip install -e '.[all]'
 
-adsbflag devices
+wtrf-ru devices
 #   RTL-SDR devices:
 #     sdr:0  Generic RTL2832U OEM        <- the Nooelec
 #   GPS serial ports:
@@ -24,7 +24,7 @@ adsbflag devices
 rtl_test -t                      # optional: tuner check
 rtl_adsb | head                  # optional: should print *8D....; lines within seconds
 
-adsbflag run --source sdr --gps auto --lat <your lat> --lon <your lon>
+wtrf-ru run --source sdr --gps auto --lat <your lat> --lon <your lon>
 # open http://127.0.0.1:8080
 ```
 
@@ -38,8 +38,8 @@ If no frames arrive:
 
 1. Install Python 3.11+ from python.org, then run `pip install -e ".[all]"`.
 2. Run **Zadig**, choose the "Bulk-In, Interface (Interface 0)" device, and install **WinUSB**.
-3. Download the osmocom rtl-sdr Windows release. Put `rtlsdr.dll` (and `libusb-1.0.dll`) next to `python.exe`, on your `PATH`, or point `ADSBFLAG_LIBRTLSDR` at it.
-4. The GPS appears as `COMn` (see Device Manager): `adsbflag run --gps COM4`.
+3. Download the osmocom rtl-sdr Windows release. Put `rtlsdr.dll` (and `libusb-1.0.dll`) next to `python.exe`, on your `PATH`, or point `WTRF_RU_LIBRTLSDR` at it.
+4. The GPS appears as `COMn` (see Device Manager): `wtrf-ru run --gps COM4`.
 
 ## Linux / Raspberry Pi
 
@@ -55,5 +55,5 @@ If dump1090-fa or readsb already runs on the machine, point at it instead of ope
 
 The app needs a Python runtime. Two routes:
 
-* **Termux**: `pkg install python` and run adsbflag there. Install the "RTL-SDR driver" app (by Martin Marinov). It owns the USB dongle and serves `rtl_tcp` on port 1234, so use `--source rtltcp://127.0.0.1:1234`. GPS can come from Android location via `termux-location`, which is not wired up yet, or from the `--lat/--lon` fallback. Open the dashboard in the tablet's browser.
-* **Remote receiver**: run adsbflag on a small computer (Raspberry Pi or Mac) with the dongle, start it with `--web 0.0.0.0:8080`, and view the dashboard from the tablet.
+* **Termux**: `pkg install python` and run wtrf-ru there. Install the "RTL-SDR driver" app (by Martin Marinov). It owns the USB dongle and serves `rtl_tcp` on port 1234, so use `--source rtltcp://127.0.0.1:1234`. GPS can come from Android location via `termux-location`, which is not wired up yet, or from the `--lat/--lon` fallback. Open the dashboard in the tablet's browser.
+* **Remote receiver**: run wtrf-ru on a small computer (Raspberry Pi or Mac) with the dongle, start it with `--web 0.0.0.0:8080`, and view the dashboard from the tablet.

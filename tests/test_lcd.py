@@ -11,14 +11,14 @@ import pytest
 PIL = pytest.importorskip("PIL")
 from PIL import Image  # noqa: E402
 
-from adsbflag.app import App, Config  # noqa: E402
-from adsbflag.lcd import display as disp_mod  # noqa: E402
-from adsbflag.lcd import keys as keys_mod  # noqa: E402
-from adsbflag.lcd.display import FramebufferDisplay, PngDisplay, rgb565_bytes  # noqa: E402
-from adsbflag.lcd.keys import NoKeyboard  # noqa: E402
-from adsbflag.lcd.ui import PAGES, LcdUI  # noqa: E402
-from adsbflag.lookup import DEMO_RECORDS, StaticProvider  # noqa: E402
-from adsbflag.sources import ReadsbSource, open_source  # noqa: E402
+from wtrf_ru.app import App, Config  # noqa: E402
+from wtrf_ru.lcd import display as disp_mod  # noqa: E402
+from wtrf_ru.lcd import keys as keys_mod  # noqa: E402
+from wtrf_ru.lcd.display import FramebufferDisplay, PngDisplay, rgb565_bytes  # noqa: E402
+from wtrf_ru.lcd.keys import NoKeyboard  # noqa: E402
+from wtrf_ru.lcd.ui import PAGES, LcdUI  # noqa: E402
+from wtrf_ru.lookup import DEMO_RECORDS, StaticProvider  # noqa: E402
+from wtrf_ru.sources import ReadsbSource, open_source  # noqa: E402
 
 SAMPLE = os.path.join(os.path.dirname(__file__), "..", "samples", "synthetic_sfo.csv")
 
@@ -168,7 +168,7 @@ def test_readsb_source_uses_running_decoder(monkeypatch):
     """If something already serves Beast on the port it must be used, not a second readsb."""
     import socket
 
-    from adsbflag.sources.formats import Frame
+    from wtrf_ru.sources.formats import Frame
 
     srv = socket.socket()
     srv.bind(("127.0.0.1", 0))

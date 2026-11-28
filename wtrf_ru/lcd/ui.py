@@ -161,7 +161,7 @@ class LcdUI:
             self._thread.join(timeout=3)
         try:
             img, d = self._canvas()
-            d.text((W // 2, H // 2), "adsbflag stopped", font=self.bold, fill=DIM, anchor="mm")
+            d.text((W // 2, H // 2), "wtrf-ru stopped", font=self.bold, fill=DIM, anchor="mm")
             self.display.show(img)
         except Exception:  # noqa: BLE001
             pass
@@ -240,7 +240,7 @@ class LcdUI:
         folder = os.path.join(getattr(self.app.cfg, "data_dir", "") or ".", "screenshots")
         try:
             os.makedirs(folder, exist_ok=True)
-            path = os.path.join(folder, time.strftime("adsbflag_%Y%m%d_%H%M%S.png"))
+            path = os.path.join(folder, time.strftime("wtrf-ru_%Y%m%d_%H%M%S.png"))
             self.render().save(path)
             log.info("screenshot saved to %s", path)
             self._alert = (self.clock(), {"text": "screenshot saved"})

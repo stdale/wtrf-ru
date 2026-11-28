@@ -1,4 +1,4 @@
-"""Command line interface: ``adsbflag run|devices|replay-sim|faa-sync|export|lookup``."""
+"""Command line interface: ``wtrf-ru run|devices|replay-sim|faa-sync|export|lookup``."""
 
 from __future__ import annotations
 
@@ -17,8 +17,8 @@ from .store import Store, default_data_dir
 
 def load_config(path: str | None) -> dict:
     candidates = [path] if path else [
-        os.path.join(os.getcwd(), "adsbflag.toml"),
-        os.path.join(default_data_dir(), "adsbflag.toml"),
+        os.path.join(os.getcwd(), "wtrf-ru.toml"),
+        os.path.join(default_data_dir(), "wtrf-ru.toml"),
     ]
     for p in candidates:
         if p and os.path.exists(p):
@@ -165,13 +165,13 @@ def cmd_lookup(args) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(prog="adsbflag", description="Flag ADS-B / Mode S aircraft with no public record")
+    ap = argparse.ArgumentParser(prog="wtrf-ru", description="Flag ADS-B / Mode S aircraft with no public record")
     ap.add_argument("--version", action="version", version=__version__)
     ap.add_argument("-v", "--verbose", action="store_true")
     sub = ap.add_subparsers(dest="cmd")
 
     def common(p):
-        p.add_argument("-c", "--config", help="TOML config file (default ./adsbflag.toml)")
+        p.add_argument("-c", "--config", help="TOML config file (default ./wtrf-ru.toml)")
         p.add_argument("--data-dir", dest="data_dir")
         p.add_argument("--lat", type=float)
         p.add_argument("--lon", type=float)
@@ -191,7 +191,7 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("--web", help="dashboard bind address (default 127.0.0.1:8080, 'off' to disable)")
     run.add_argument("--min-messages", dest="min_messages", type=int)
     run.add_argument("--on-flag-command", dest="on_flag_command",
-                     help="command to run when an aircraft is flagged (event JSON in $ADSBFLAG_EVENT)")
+                     help="command to run when an aircraft is flagged (event JSON in $WTRF_RU_EVENT)")
     run.add_argument("--lcd", help="small-screen UI: auto (find the LCD framebuffer), /dev/fbN, png:PATH, off")
     run.add_argument("--keyboard", help="evdev keyboard for --lcd: auto, /dev/input/eventN, none")
     run.add_argument("--lcd-rotate", dest="lcd_rotate", type=int, help="rotate the LCD image 0/90/180/270")

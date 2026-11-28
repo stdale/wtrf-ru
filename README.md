@@ -1,6 +1,6 @@
-# adsbflag: find aircraft with no public record
+# wtrf-ru: find aircraft with no public record
 
-`adsbflag` receives ADS-B / Mode S transmissions at 1090 MHz from an RTL-SDR dongle (Nooelec NESDR and similar). It looks up each aircraft's 24-bit ICAO address in public databases. Aircraft with a public record are ignored. Aircraft that **no public source knows about** are flagged and logged with when they were seen, callsign, squawk, altitude, and **range and bearing from your position**. Your position comes from a USB GPS or a fixed location you enter.
+`wtrf-ru` receives ADS-B / Mode S transmissions at 1090 MHz from an RTL-SDR dongle (Nooelec NESDR and similar). It looks up each aircraft's 24-bit ICAO address in public databases. Aircraft with a public record are ignored. Aircraft that **no public source knows about** are flagged and logged with when they were seen, callsign, squawk, altitude, and **range and bearing from your position**. Your position comes from a USB GPS or a fixed location you enter.
 
 * Runs anywhere Python 3.11+ runs: macOS (Apple Silicon or Intel), Windows, Linux, x86 and ARM (Raspberry Pi included). The core uses only the standard library. `numpy` is needed only for the built-in SDR demodulator, and `pyserial` only for a serial GPS.
 * Includes its own Mode S decoder (CRC, CPR global and local position, altitude, velocity, callsign, squawk), tested against the published vectors from *The 1090 MHz Riddle*.
@@ -11,7 +11,7 @@
 
 ## Handheld: M5Stack Cardputer Zero
 
-`adsbflag run --lcd auto` draws the results on a small Linux framebuffer screen and reads its keyboard. It is
+`wtrf-ru run --lcd auto` draws the results on a small Linux framebuffer screen and reads its keyboard. It is
 built for the Cardputer Zero (320x170 LCD) with an RTL-SDR in its USB-A port. See
 [docs/CARDPUTER_ZERO.md](docs/CARDPUTER_ZERO.md) for the one-command installer and the key map.
 
@@ -24,17 +24,17 @@ python3.13 -m venv .venv && source .venv/bin/activate
 pip install -e '.[all]'
 
 # No hardware needed: replay the bundled synthetic recording with demo lookups
-adsbflag run -s file:samples/synthetic_sfo.csv --lat 37.6213 --lon -122.379 --providers demo
+wtrf-ru run -s file:samples/synthetic_sfo.csv --lat 37.6213 --lon -122.379 --providers demo
 
 # Live simulated traffic, real public lookups, dashboard at http://127.0.0.1:8080
-adsbflag run -s sim --lat 37.6213 --lon -122.379
+wtrf-ru run -s sim --lat 37.6213 --lon -122.379
 ```
 
 With the hardware plugged in, see [docs/HARDWARE.md](docs/HARDWARE.md):
 
 ```bash
-adsbflag devices                       # checks the SDR, librtlsdr, numpy and GPS ports
-adsbflag run --source sdr --gps auto   # live
+wtrf-ru devices                       # checks the SDR, librtlsdr, numpy and GPS ports
+wtrf-ru run --source sdr --gps auto   # live
 ```
 
 ## Sources (`--source`)
@@ -69,19 +69,19 @@ adsbflag run --source sdr --gps auto   # live
 3. Providers are queried in order (`faa` for US addresses if synced, then `adsbdb`, then `hexdb`, then `opensky`). The first record with a registration, type or owner marks the aircraft as known.
 4. If every provider that answered said not-found, the aircraft is flagged. Flags include hints: the country of the ICAO block, and the algorithmic N-number for US addresses.
 
-`adsbflag faa-sync` downloads the FAA releasable aircraft database (about 60 MB) for offline US lookups.
+`wtrf-ru faa-sync` downloads the FAA releasable aircraft database (about 60 MB) for offline US lookups.
 
 ## Data
 
-The data folder defaults to `~/Library/Application Support/adsbflag` on macOS, `%APPDATA%\adsbflag` on Windows, and `~/.local/share/adsbflag` on Linux. Change it with `--data-dir`.
+The data folder defaults to `~/Library/Application Support/wtrf-ru` on macOS, `%APPDATA%\wtrf-ru` on Windows, and `~/.local/share/wtrf-ru` on Linux. Change it with `--data-dir`.
 
-* `adsbflag.sqlite3`: tables `flagged`, `track` (position history of flagged aircraft) and `lookup_cache`
+* `wtrf-ru.sqlite3`: tables `flagged`, `track` (position history of flagged aircraft) and `lookup_cache`
 * `flagged_events.jsonl`: one line per flag or loss event
-* `adsbflag export flagged.csv`: CSV of all flagged aircraft
+* `wtrf-ru export flagged.csv`: CSV of all flagged aircraft
 
 ## Configuration
 
-Copy `adsbflag.example.toml` to `adsbflag.toml` and edit it. Command line options override the file.
+Copy `wtrf-ru.example.toml` to `wtrf-ru.toml` and edit it. Command line options override the file.
 
 ## Development
 

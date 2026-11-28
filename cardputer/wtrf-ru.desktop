@@ -1,7 +1,7 @@
 [Desktop Entry]
-Name=ADS-B Flag
+Name=WTRF-RU
 Comment=Flag aircraft with no public record
-Exec=bin/run-adsbflag
+Exec=bin/run-wtrf-ru
 Terminal=false
-Icon=share/images/adsbflag.png
+Icon=share/images/wtrf-ru.png
 Type=Application

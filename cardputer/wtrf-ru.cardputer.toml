@@ -1,5 +1,5 @@
-# adsbflag settings for the M5Stack Cardputer Zero.
-# install.sh copies this to ~/.local/share/adsbflag/adsbflag.toml; edit that copy.
+# wtrf-ru settings for the M5Stack Cardputer Zero.
+# install.sh copies this to ~/.local/share/wtrf-ru/wtrf-ru.toml; edit that copy.
 
 [receiver]
 source = "readsb"       # readsb (best; starts readsb on the dongle) | rtl_adsb (no build needed, less sensitive)
@@ -14,7 +14,7 @@ ppm = 0
 gps = "auto"
 
 [lookup]
-providers = ["faa", "adsbdb", "hexdb"]   # needs Wi-Fi; "faa" works offline after `adsbflag faa-sync`
+providers = ["faa", "adsbdb", "hexdb"]   # needs Wi-Fi; "faa" works offline after `wtrf-ru faa-sync`
 min_messages = 2
 
 [output]

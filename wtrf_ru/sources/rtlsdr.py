@@ -5,7 +5,7 @@ librtlsdr is found in the usual places:
   Linux:   apt install librtlsdr0 (or rtl-sdr)
   Windows: rtlsdr.dll from the osmocom/rtl-sdr release zip, next to the app
            or on PATH; the dongle needs the WinUSB driver (install with Zadig).
-Set ADSBFLAG_LIBRTLSDR to a full path to override.
+Set WTRF_RU_LIBRTLSDR to a full path to override.
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ import os
 import sys
 
 _CANDIDATES = [
-    os.environ.get("ADSBFLAG_LIBRTLSDR", ""),
+    os.environ.get("WTRF_RU_LIBRTLSDR", ""),
     "/opt/homebrew/lib/librtlsdr.dylib",
     "/usr/local/lib/librtlsdr.dylib",
     "/opt/local/lib/librtlsdr.dylib",
@@ -49,7 +49,7 @@ def load_library() -> ctypes.CDLL:
     raise RtlSdrError(
         "librtlsdr not found. Install it (macOS: `brew install librtlsdr`, "
         "Debian/Ubuntu/Raspberry Pi: `sudo apt install rtl-sdr`, Windows: put rtlsdr.dll next to the app) "
-        "or set ADSBFLAG_LIBRTLSDR. Tried: " + "; ".join(errors[-3:])
+        "or set WTRF_RU_LIBRTLSDR. Tried: " + "; ".join(errors[-3:])
     )
 
 

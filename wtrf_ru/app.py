@@ -194,7 +194,7 @@ class App:
         import shlex
         import subprocess
 
-        env = {**os.environ, "ADSBFLAG_EVENT": json.dumps(payload, default=str), "ADSBFLAG_ICAO": payload["icao"]}
+        env = {**os.environ, "WTRF_RU_EVENT": json.dumps(payload, default=str), "WTRF_RU_ICAO": payload["icao"]}
         try:
             subprocess.Popen(shlex.split(self.cfg.on_flag_command), env=env)
         except OSError as exc:

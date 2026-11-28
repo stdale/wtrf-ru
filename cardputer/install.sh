@@ -1,10 +1,10 @@
 #!/bin/sh
-# Install adsbflag on an M5Stack Cardputer Zero (Debian 13 arm64, user "pi").
+# Install wtrf-ru on an M5Stack Cardputer Zero (Debian 13 arm64, user "pi").
 # Run from the repository folder:   sh cardputer/install.sh [--with-readsb]
 set -eu
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
-DATA="$HOME/.local/share/adsbflag"
-VENV="$HOME/.local/share/adsbflag-venv"
+DATA="$HOME/.local/share/wtrf-ru"
+VENV="$HOME/.local/share/wtrf-ru-venv"
 WITH_READSB=0
 [ "${1:-}" = "--with-readsb" ] && WITH_READSB=1
 
@@ -22,7 +22,7 @@ echo "== python environment"
 python3 -m venv --system-site-packages "$VENV"
 "$VENV/bin/pip" install --no-deps --no-build-isolation -e "$HERE"
 mkdir -p "$DATA"
-[ -f "$DATA/adsbflag.toml" ] || cp "$HERE/cardputer/adsbflag.cardputer.toml" "$DATA/adsbflag.toml"
+[ -f "$DATA/wtrf-ru.toml" ] || cp "$HERE/cardputer/wtrf-ru.cardputer.toml" "$DATA/wtrf-ru.toml"
 
 if [ "$WITH_READSB" = 1 ] && ! readsb --help 2>&1 | grep -q rtlsdr; then
     echo "== building readsb with RTL-SDR support (Debian's package has none; ~10 min)"
@@ -37,17 +37,17 @@ fi
 
 echo "== launcher entry"
 sudo install -d /usr/share/APPLaunch/bin /usr/share/APPLaunch/applications /usr/share/APPLaunch/share/images
-sudo install -m 755 "$HERE/cardputer/run-adsbflag" /usr/share/APPLaunch/bin/run-adsbflag
-sudo install -m 644 "$HERE/cardputer/adsbflag.desktop" /usr/share/APPLaunch/applications/adsbflag.desktop
-sudo install -m 644 "$HERE/cardputer/adsbflag.png" /usr/share/APPLaunch/share/images/adsbflag.png
+sudo install -m 755 "$HERE/cardputer/run-wtrf-ru" /usr/share/APPLaunch/bin/run-wtrf-ru
+sudo install -m 644 "$HERE/cardputer/wtrf-ru.desktop" /usr/share/APPLaunch/applications/wtrf-ru.desktop
+sudo install -m 644 "$HERE/cardputer/wtrf-ru.png" /usr/share/APPLaunch/share/images/wtrf-ru.png
 XDG_RUNTIME_DIR=/run/user/$(id -u) systemctl --user restart APPLaunch.service 2>/dev/null || true
 
 if ! command -v readsb >/dev/null 2>&1; then
-    sed -i 's/^source = "readsb"/source = "rtl_adsb"/' "$DATA/adsbflag.toml"
+    sed -i 's/^source = "readsb"/source = "rtl_adsb"/' "$DATA/wtrf-ru.toml"
     echo "note: readsb not installed, so the source is set to rtl_adsb. For better range: sh cardputer/install.sh --with-readsb"
 fi
 echo
 echo "Done. Log out and back in (or reboot) once for the new groups, then:"
-echo "  1. edit $DATA/adsbflag.toml and set lat/lon (or plug in a USB GPS)"
-echo "  2. plug the RTL-SDR into the USB-A port, open 'ADS-B Flag' from the launcher"
-echo "  check hardware any time with: $VENV/bin/adsbflag devices"
+echo "  1. edit $DATA/wtrf-ru.toml and set lat/lon (or plug in a USB GPS)"
+echo "  2. plug the RTL-SDR into the USB-A port, open 'WTRF-RU' from the launcher"
+echo "  check hardware any time with: $VENV/bin/wtrf-ru devices"

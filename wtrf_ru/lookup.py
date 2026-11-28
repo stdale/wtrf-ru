@@ -23,7 +23,7 @@ from .icao import country_for, us_n_number
 
 log = logging.getLogger(__name__)
 
-USER_AGENT = f"adsbflag/{__version__} (personal ADS-B receiver)"
+USER_AGENT = f"wtrf-ru/{__version__} (personal ADS-B receiver)"
 
 FOUND, NOT_FOUND, ERROR = "found", "not_found", "error"
 

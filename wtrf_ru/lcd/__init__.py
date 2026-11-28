@@ -1,7 +1,7 @@
 """Small-screen front end for handheld Linux devices (M5Stack Cardputer Zero: 320x170 LCD, TCA8418 keyboard).
 
 Draws straight into the Linux framebuffer and reads the built-in keyboard through evdev, so it needs no
-desktop, X11 or Wayland. Pillow is the only extra dependency (``pip install adsbflag[lcd]`` or
+desktop, X11 or Wayland. Pillow is the only extra dependency (``pip install wtrf-ru[lcd]`` or
 ``apt install python3-pil``); numpy speeds up the pixel conversion when present but is optional.
 """
 
